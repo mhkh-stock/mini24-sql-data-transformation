@@ -18,6 +18,7 @@ build, never weaken the check.
 import csv
 import hashlib
 import json
+import re
 import sqlite3
 import subprocess
 import sys
@@ -40,6 +41,27 @@ def check(name, ok, detail=""):
         PASSED += 1
     else:
         FAILED.append(f"{name} :: {detail}")
+
+
+def write_results():
+    (OUT / "test_results.json").write_text(json.dumps({
+        "checks_passed": PASSED,
+        "checks_failed": len(FAILED),
+        "failed": FAILED,
+        "total": PASSED + len(FAILED),
+    }, indent=2) + "\n")
+
+
+def finish():
+    print(f"{PASSED} checks passed, {len(FAILED)} failed")
+    if FAILED:
+        print("FAILURES:")
+        for f in FAILED:
+            print(" -", f)
+    write_results()
+    print(f"wrote outputs/test_results.json "
+          f"({PASSED} passed, {len(FAILED)} failed)")
+    return 1 if FAILED else 0
 
 
 def rows(path):
@@ -106,6 +128,37 @@ def dedup(rows, key):
 
 
 def main():
+    # ---- required files: a missing file is a clean FAIL, never a
+    # traceback. Checked up front so no later read can crash the run.
+    required = [
+        "LICENSE", "README.md", "requirements.txt", ".gitignore",
+        "data/README.md", "data/schema.sql",
+        "data/raw/customers_raw_SAMPLE.csv",
+        "data/raw/products_raw_SAMPLE.csv",
+        "data/raw/orders_raw_SAMPLE.csv",
+        "data/raw/order_items_raw_SAMPLE.csv",
+        "outputs/findings.md", "outputs/summary.json",
+        "src/build.py", "src/generate_data.py", "src/run_tests.py",
+    ]
+    for num, slug in [
+            ("t01", "case_category_price_bands"),
+            ("t02", "cast_text_to_numbers"),
+            ("t03", "string_cleaning"),
+            ("t04", "date_parsing"),
+            ("t05", "null_handling"),
+            ("t06", "dedup_row_number"),
+            ("t07", "pivot_sales_by_channel"),
+            ("t08", "conditional_aggregation_kpis"),
+            ("t09", "split_order_code"),
+            ("t10", "clean_transform_pipeline")]:
+        required.append(f"sql/{num}_{slug}.sql")
+        required.append(f"outputs/technique_{num[1:]}_{slug}.csv")
+    missing = [f for f in required if not (ROOT / f).exists()]
+    check("all required files present", not missing,
+          f"missing: {', '.join(missing)}" if missing else "")
+    if missing:
+        sys.exit(finish())
+
     customers = rows(RAW / "customers_raw_SAMPLE.csv")
     products = rows(RAW / "products_raw_SAMPLE.csv")
     orders = rows(RAW / "orders_raw_SAMPLE.csv")
@@ -650,24 +703,40 @@ def main():
     check("no technique CSV is empty",
           all(p.stat().st_size > 0
               for p in OUT.glob("technique_*.csv")))
+    check("LICENSE is the proprietary notice (All Rights Reserved)",
+          "All Rights Reserved" in (ROOT / "LICENSE").read_text()
+          and "may not copy" in (ROOT / "LICENSE").read_text())
 
-    print(f"{PASSED} checks passed, {len(FAILED)} failed")
-    if FAILED:
-        print("FAILURES:")
-        for f in FAILED:
-            print(" -", f)
+    # ================= check-count pin =================
+    # The README states the suite size ("N checks"); the suite must
+    # actually run exactly that many, so the claim can never drift
+    # from the real suite again. This check itself is the +1.
+    claimed = re.search(r"(\d+) checks", readme)
+    check("README check count matches the suite size",
+          claimed is not None
+          and PASSED + len(FAILED) + 1 == int(claimed.group(1)),
+          f"README says {claimed.group(1) if claimed else 'nothing'}, "
+          f"suite ran {PASSED + len(FAILED) + 1}")
 
-    (OUT / "test_results.json").write_text(json.dumps({
-        "checks_passed": PASSED,
-        "checks_failed": len(FAILED),
-        "failed": FAILED,
-        "total": PASSED + len(FAILED),
-    }, indent=2) + "\n")
-    print(f"wrote outputs/test_results.json "
-          f"({PASSED} passed, {len(FAILED)} failed)")
     con.close()
-    sys.exit(1 if FAILED else 0)
+    sys.exit(finish())
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as exc:
+        # Crash net: an unexpected error is a clean FAIL, never a
+        # bare traceback with no test_results.json.
+        FAILED.append(f"check suite crashed: {type(exc).__name__}: {exc}")
+        print(f"{PASSED} checks passed, {len(FAILED)} failed")
+        print("FAILURES:")
+        for f in FAILED:
+            print(" -", f)
+        try:
+            write_results()
+        except Exception:
+            pass
+        sys.exit(1)

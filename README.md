@@ -58,7 +58,7 @@ trustworthy?"
 | `data/raw/products_raw_SAMPLE.csv` | 9 products, messy categories + price text |
 | `data/raw/orders_raw_SAMPLE.csv` | 34 messy order rows (32 unique ids) |
 | `data/raw/order_items_raw_SAMPLE.csv` | 54 messy line rows (52 unique ids) |
-| `data/demo.db` | SQLite database, rebuilt by `src/build.py` (not uploaded to GitHub) |
+| `data/demo.db` | SQLite database, rebuilt locally by `src/build.py` — generated, not in the repo |
 | `data/README.md` | Data dictionary + the full mess inventory |
 | `src/generate_data.py` | Regenerates all SAMPLE CSVs (deterministic, no randomness) |
 | `src/build.py` | Builds the DB, runs all 10 queries, writes outputs + summary.json |
@@ -87,7 +87,7 @@ trustworthy?"
 | Highest average line | Furniture PKR 10,560.00 |
 | Date formats in source | 17 DD/MM/YYYY · 17 ISO · 0 invalid after parsing |
 | Unknown-city orders | 5 (Zainab Ali's and Omar Farooq's — no city on file) |
-| Checks | see `python3 src/checks.py` |
+| Checks | 209 checks — run `python3 src/checks.py` |
 
 ## The 10 techniques
 
@@ -139,7 +139,7 @@ trustworthy?"
 | Top channel / category | Phone PKR 117,000 / Kitchen PKR 106,000 |
 | Premium lines | 8 |
 | Unknown-city orders | 5 |
-| Checks | see `python3 src/checks.py` |
+| Checks | 209 checks — run `python3 src/checks.py` |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSVs with the standard library only (no

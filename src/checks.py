@@ -711,6 +711,11 @@ def main():
     # The README states the suite size ("N checks"); the suite must
     # actually run exactly that many, so the claim can never drift
     # from the real suite again. This check itself is the +1.
+    # regression: channel totals cover every channel in the mart
+    # (an unmapped channel must not vanish from the summary sum)
+    check("summary channel totals sum to clean revenue",
+          sum(summary["revenue_by_channel_pkr"].values())
+          == summary["clean_revenue_pkr"])
     claimed = re.search(r"(\d+) checks", readme)
     check("README check count matches the suite size",
           claimed is not None

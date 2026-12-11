@@ -87,7 +87,7 @@ trustworthy?"
 | Highest average line | Furniture PKR 10,560.00 |
 | Date formats in source | 17 DD/MM/YYYY · 17 ISO · 0 invalid after parsing |
 | Unknown-city orders | 5 (Zainab Ali's and Omar Farooq's — no city on file) |
-| Checks | 209 checks — run `python3 src/checks.py` |
+| Checks | 210 checks — run `python3 src/checks.py` |
 
 ## The 10 techniques
 
@@ -139,7 +139,7 @@ trustworthy?"
 | Top channel / category | Phone PKR 117,000 / Kitchen PKR 106,000 |
 | Premium lines | 8 |
 | Unknown-city orders | 5 |
-| Checks | 209 checks — run `python3 src/checks.py` |
+| Checks | 210 checks — run `python3 src/checks.py` |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSVs with the standard library only (no

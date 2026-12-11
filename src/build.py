@@ -88,11 +88,14 @@ def main():
     t08 = results["t08"][1]   # category, lines, orders, revenue, ...
     t10 = results["t10"][1]   # mart rows
     monthly = {r[0]: r[4] for r in t07}
-    channel = {
-        "Online": sum(r[1] for r in t07),
-        "In-Store": sum(r[2] for r in t07),
-        "Phone": sum(r[3] for r in t07),
-    }
+    # Channel totals from the mart itself, so an unmapped channel
+    # (UNMAPPED: ...) is counted, not silently dropped from the sum.
+    channel = {}
+    for r in t10:
+        channel[r[6]] = channel.get(r[6], 0) + r[14]
+    channel = {ch: channel[ch] for ch in
+               [c for c in ("Online", "In-Store", "Phone") if c in channel]
+               + sorted(set(channel) - {"Online", "In-Store", "Phone"})}
     category = {r[0]: r[3] for r in t08}
     clean_revenue = sum(r[14] for r in t10)
     summary = {
@@ -127,7 +130,9 @@ def main():
         seen[r[0]] = r[6]
     summary["orders_by_channel"] = {
         ch: sum(1 for v in seen.values() if v == ch)
-        for ch in ("Online", "In-Store", "Phone")
+        for ch in [c for c in ("Online", "In-Store", "Phone")
+                   if c in set(seen.values())]
+        + sorted(set(seen.values()) - {"Online", "In-Store", "Phone"})
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print("wrote outputs/summary.json")

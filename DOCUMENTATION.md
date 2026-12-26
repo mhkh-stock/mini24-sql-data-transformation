@@ -735,7 +735,7 @@ Two comments in the repo are stale. The schema comment says category holds 5 spe
 spellings of 4 categories. The data dictionary repeats the same wrong count once. The schema also claims
 SQLite 3.8.3 or later is enough. ROW_NUMBER needs SQLite 3.25 or later. The README top says the pack is
 published on GitHub. Its last section still says "Not published yet". That last line is stale. I note these
-here. I do not rewrite history inside this document.
+here. I do not rewrite history inside this document. (Resolved 26 Dec 2026 testing cycle: schema/data-dictionary spelling count corrected to 9, SQLite floor corrected to 3.25+, README Published line now gives the GitHub URL.)
 
 Scale and scope are small by design. One shop, six months, 52 clean lines. The patterns scale. The row
 counts do not prove performance. There is no cost, margin, tax, discount or returns data. Revenue here is

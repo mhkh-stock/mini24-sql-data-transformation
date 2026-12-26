@@ -61,7 +61,7 @@ Iqbal never bought).
 |---|---|
 | `product_code` | Product key, PRD-01 – PRD-09 |
 | `name` | Product name |
-| `category_raw` | Category in one of 5 raw spellings |
+| `category_raw` | Category in one of 9 raw spellings |
 | `price_text` | Catalogue price as "Rs. 2,500" style text |
 
 Clean categories: Electronics (Mouse, Keyboard, Laptop Stand,

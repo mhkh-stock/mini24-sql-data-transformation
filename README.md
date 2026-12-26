@@ -197,4 +197,4 @@ determinism (see `src/checks.py`).
 
 ## Published
 
-Not published yet — built and verified locally 24 Nov 2026.
+Published on GitHub: https://github.com/mhkh-stock/mini24-sql-data-transformation (built and verified locally 24 Nov 2026).

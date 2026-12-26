@@ -7,7 +7,7 @@
 -- the bronze tables so the SQL in sql/ can demonstrate fixing it.
 -- Empty fields in the CSVs load as empty strings, NOT NULL: the
 -- techniques turn blanks into NULL with NULLIF(TRIM(x), '').
--- SQLite 3.8.3+. Run: python3 src/build.py
+-- SQLite 3.25+ (ROW_NUMBER window function). Run: python3 src/build.py
 -- (or: sqlite3 data/demo.db < data/schema.sql, then load the CSVs)
 
 PRAGMA foreign_keys = ON;
@@ -28,7 +28,7 @@ CREATE TABLE raw_customers (
     updated_at       TEXT NOT NULL   -- ISO date; latest row wins
 );
 
--- 9 rows. category_raw holds 5 spellings of 4 categories;
+-- 9 rows. category_raw holds 9 spellings of 4 categories;
 -- price_text holds "Rs. 2,500" / "Rs.2500" / "2500" forms.
 CREATE TABLE raw_products (
     product_code TEXT NOT NULL,  -- PRD-01 .. PRD-09
